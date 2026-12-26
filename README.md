@@ -74,7 +74,7 @@ Its code is in [`legacy/`](legacy). I removed the pictures and medical PDFs from
 
 - K. Kroenke, R. L. Spitzer, J. B. W. Williams, [The PHQ-9](https://doi.org/10.1046/j.1525-1497.2001.016009606.x), 2001
 - B. A. Kohrt and others, [Detection of depression in low resource settings](https://doi.org/10.1186/s12888-016-0768-y), BMC Psychiatry, 2016
-- N. P. Luitel and others, [PHQ and GAD-7 among adolescents in Nepal](https://doi.org/10.1186/s13034-024-00763-7), 2024
+- Luitel and others, [PHQ and GAD-7 among adolescents in Nepal](https://doi.org/10.1186/s13034-024-00763-7), 2024
 - [WHO Nepal on 1166](https://www.who.int/nepal/news/detail/09-12-2022-Nepal-National-Suicide-Prevention-Helpline-Service-helping-save-lives), [TPO Nepal](https://www.tponepal.org/)
 
 Code: [MIT](LICENSE). Font: Mukta by Ek Type, [Open Font License](web/fonts/LICENSE).
