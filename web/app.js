@@ -1,23 +1,19 @@
 import { add, ANSWERS, asksImpact, BANDS, change, clean, CUTOFF, HIGHEST, IMPACT, IMPACTS, LEAD, QUESTIONS, read } from './check.js';
+import { button, el, LINES, main, show } from './page.js';
+import { how } from './how.js';
+import { ask } from './ask.js';
 
-const KEY = 'mastiska.checks', main = document.getElementById('main');
-const el = (tag, props = {}, ...children) => { const e = Object.assign(document.createElement(tag), props); e.append(...children.flat().filter(c => c != null && c !== false)); return e; };
+const KEY = 'mastiska.checks';
 const today = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
 const nice = (d, year = true) => new Date(`${d}T00:00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', ...(year && { year: 'numeric' }) });
 const load = () => { try { return clean(JSON.parse(localStorage.getItem(KEY))); } catch { return []; } };
 const save = entries => { try { localStorage.setItem(KEY, JSON.stringify(entries)); return true; } catch { return false; } };
-const button = (textContent, onclick, className = '') => el('button', { type: 'button', textContent, onclick, className });
 
 /** Two weeks as fourteen suns, to show what an answer means. */
 const weeks = (full, className = '') => el('span', { className: `weeks ${className}`, ariaHidden: 'true' }, Array.from({ length: 14 }, (_, i) => el('i', { className: i < full ? 'on' : '' })));
 const DAYS = [0, 4, 9, 13];
 
 let answers = [], impact = null, kept = false;
-
-function show(...content) {
-  main.replaceChildren(...content.flat());
-  scrollTo(0, 0);
-}
 
 function start() {
   const entries = load(), last = entries.at(-1);
@@ -26,7 +22,8 @@ function start() {
       el('h1', { textContent: 'How have the last two weeks been?' }),
       el('p', { className: 'big', textContent: 'Nine questions that health workers use to look for signs of depression. They take about two minutes.' }),
       el('div', { className: 'acts' }, button('Start', begin, 'go'), last && el('a', { href: '#before', textContent: `Last check on ${nice(last.day)}` })),
-      el('p', { textContent: 'Your answers stay on this device. Nothing is sent. The questions are meant for adults.' })),
+      el('p', { textContent: 'Your answers stay on this device. Nothing is sent. The questions are meant for adults.' }),
+      el('p', {}, 'Or ', el('a', { href: '#ask', textContent: 'ask the health texts a question' }), ' in your own words.')),
     weeks(9, 'large')));
 }
 
@@ -52,11 +49,6 @@ function difficulty() {
     el('p', {}, el('a', { href: '#q9', textContent: 'Back to the question before' }))));
   h.focus({ preventScroll: true });
 }
-
-const LINES = () => el('ul', { className: 'lines' },
-  el('li', {}, el('a', { href: 'tel:1166', textContent: '1166' }), el('div', {}, el('b', { textContent: 'National Suicide Prevention Helpline' }), 'Mental Hospital Lagankhel, day and night. Free from Nepal Telecom, normal price from other networks.')),
-  el('li', {}, el('a', { href: 'tel:16600102005', textContent: '1660 010 2005' }), el('div', {}, el('b', { textContent: 'TPO Nepal, counselling' }), 'Every day from 9 in the morning to 5 in the afternoon. Free from Nepal Telecom.')),
-  el('li', {}, el('a', { href: 'tel:102', textContent: '102' }), el('div', {}, el('b', { textContent: 'Ambulance' }), 'If somebody is hurt or in danger. The police are on 100.')));
 
 /** Shown right after the last question if the answer was anything but "Not at all". */
 function stay() {
@@ -133,8 +125,8 @@ const about = () => show(el('div', { className: 'ask' }, el('h1', { textContent:
   el('h2', { textContent: 'What it is' }), el('p', { textContent: 'The questions are the PHQ-9, a questionnaire from 1999 that doctors use around the world. Each answer gives 0 to 3 points. The words and the limits are the published ones.' }),
   el('h2', { textContent: 'How far to trust it' }), el('p', { textContent: 'It was tested in Nepal with 125 patients in primary care. A total of 10 or more found 94% of the 17 people who had depression. But of all people who reached 10, only 42% had it. So a high number is a reason to see somebody, not a diagnosis.' }),
   el('p', { textContent: 'That study used the questions in Nepali, read out by an interviewer. This page has them in English for you to fill in alone, which may give somewhat different results.' }),
-  el('h2', { textContent: 'What happens with your answers' }), el('p', { textContent: 'They stay in this browser, and only if you choose to keep them. The page has no server, no account and no tracking. Anybody who uses this browser can see kept checks, so delete them on a shared device.' }),
-  el('h2', { textContent: 'Sources' }), el('ul', { className: 'sources' },
+  el('h2', { textContent: 'What happens with your answers' }), el('p', { textContent: 'They stay in this browser, and only if you choose to keep them. The page has no server, no account and no tracking. What you ask the health texts is not sent either. Anybody who uses this browser can see kept checks, so delete them on a shared device.' }),
+  el('h2', { textContent: 'More' }), el('p', {}, el('a', { href: '#how', textContent: 'How it works, with the math and what we built in 2023' })), el('h2', { textContent: 'Sources' }), el('ul', { className: 'sources' },
     [['Kroenke, Spitzer, Williams (2001), The PHQ-9', 'https://doi.org/10.1046/j.1525-1497.2001.016009606.x'], ['Kohrt and others (2016), the study in Nepal', 'https://doi.org/10.1186/s12888-016-0768-y'], ['WHO Nepal about the helpline 1166', 'https://www.who.int/nepal/news/detail/09-12-2022-Nepal-National-Suicide-Prevention-Helpline-Service-helping-save-lives'], ['TPO Nepal', 'https://www.tponepal.org/']].map(([t, href]) => el('li', {}, el('a', { href, textContent: t }))))));
 
 function route() {
@@ -146,7 +138,7 @@ function route() {
     if (h === 'result') return result({ day: today(), answers: [...answers], impact: asksImpact(answers) ? impact : null });
     return h === 'stay' ? stay() : difficulty();
   }
-  return ({ before, help, about }[h] ?? start)();
+  return ({ before, help, about, how, ask }[h] ?? start)();
 }
 addEventListener('hashchange', route);
 route();
